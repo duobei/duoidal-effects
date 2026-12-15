@@ -12,7 +12,7 @@ module Control.Category.Effectful
 
 import Control.Category.Multicategory
 import Control.Category.Premulticategory
-import Data.HList.Context
+import Control.Category.Duoidal.Context
 import Data.Type.Equality ((:~:) (..))
 
 -- | An effectful multicategory @(c0, c1, embedPure)@ (Definition 4.1, Ch. 4.2).

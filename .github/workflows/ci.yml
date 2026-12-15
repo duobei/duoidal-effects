@@ -7,16 +7,28 @@ on:
 
 jobs:
   build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ["9.6.3", "9.8.4", "9.10.3"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: haskell-actions/setup@v2
         with:
-          ghc-version: "9.10.3"
+          ghc-version: ${{ matrix.ghc }}
           cabal-version: "3.14.2.0"
       - name: Update Cabal index
         run: cabal update
-      - name: Build with -Werror
-        run: cabal build all
+      - name: Build library, example & tests with -Werror
+        run: cabal build all -f werror
       - name: Run Hedgehog law & equivalence suite
-        run: cabal test all --test-show-details=direct
+        run: cabal test all -f werror --test-show-details=direct
+      - name: Run standalone CBV example
+        run: cabal run duoidal-effects-example -f werror
+      - name: Check Hackage packaging & Haddock documentation
+        if: matrix.ghc == '9.10.3'
+        run: |
+          cabal check
+          cabal sdist
+          cabal haddock lib:duoidal-effects

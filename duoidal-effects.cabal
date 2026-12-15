@@ -5,17 +5,27 @@ synopsis:           Universal Algebra and Effectful Computation in Haskell (arXi
 description:
   An executable Haskell encoding of Nayan Rajesh's "Universal Algebra and Effectful Computation"
   (arXiv:2504.10314): the duoidal arrow category ([->, Set], x, funny-tensor),
-  multicategories, premulticategories, effectful multicategories, duoidally enriched
-  multicategories, the bidirectional equivalence theorem, 2-morphisms, effectful algebras,
-  and Hedgehog property tests verifying every categorical law.
+  multicategories, premulticategories, effectful multicategories, free effectful
+  multicategories, duoidally enriched multicategories, the bidirectional equivalence
+  theorem, 2-morphisms with generic naturality squares, and Hedgehog property tests
+  verifying every categorical law.
 license:            MIT
 license-file:       LICENSE
 author:             duobei
 maintainer:         duobei
 category:           Category, Language, Algebra
 build-type:         Simple
-tested-with:        GHC == 9.10.3
+tested-with:        GHC == 9.6.3, GHC == 9.8.4, GHC == 9.10.3
 extra-doc-files:    README.md
+
+source-repository head
+  type:     git
+  location: https://github.com/duobei/duoidal-effects.git
+
+flag werror
+  description: Treat compiler warnings as errors (for CI and development)
+  manual:      True
+  default:     False
 
 common warnings
   ghc-options:
@@ -27,11 +37,17 @@ common warnings
     -Wmissing-export-lists
     -Wpartial-fields
     -Wredundant-constraints
-    -Werror
-  default-language: GHC2024
+  if flag(werror)
+    ghc-options: -Werror
+  default-language: GHC2021
   default-extensions:
+    DataKinds
     FunctionalDependencies
     GADTs
+    LambdaCase
+    PolyKinds
+    RankNTypes
+    ScopedTypeVariables
     TypeFamilies
     TypeOperators
 
@@ -39,16 +55,24 @@ library
   import:           warnings
   hs-source-dirs:   src
   exposed-modules:
-    Data.HList.Context
+    Control.Category.Duoidal.Context
     Control.Category.Duoidal.Arrow
     Control.Category.Multicategory
     Control.Category.Premulticategory
     Control.Category.Effectful
+    Control.Category.Effectful.Free
     Control.Category.Enriched.Duoidal
     Control.Algebra.Effectful
-    Language.CBV.Effectful
   build-depends:
-    base >= 4.17 && < 5
+    base >= 4.18 && < 5
+
+executable duoidal-effects-example
+  import:           warnings
+  hs-source-dirs:   examples
+  main-is:          CounterCBV.hs
+  build-depends:
+    base >= 4.18 && < 5,
+    duoidal-effects
 
 test-suite duoidal-effects-test
   import:           warnings
@@ -61,7 +85,7 @@ test-suite duoidal-effects-test
     Test.Duoidal.Equivalence
     Test.Duoidal.Algebra
   build-depends:
-    base >= 4.17 && < 5,
+    base >= 4.18 && < 5,
     duoidal-effects,
     hedgehog >= 1.2 && < 1.6,
     tasty >= 1.4 && < 1.6,

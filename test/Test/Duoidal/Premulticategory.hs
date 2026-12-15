@@ -3,7 +3,7 @@ module Test.Duoidal.Premulticategory (tests) where
 import Control.Category.Effectful
 import Control.Category.Multicategory
 import Control.Category.Premulticategory
-import Data.HList.Context
+import Control.Category.Duoidal.Context
 import Hedgehog
 import Hedgehog.Gen qualified as Gen
 import Hedgehog.Range qualified as Range

@@ -5,7 +5,7 @@
 -- Models contexts @Gamma = [A1, ..., An]@ as promoted type lists with
 -- singleton witnesses ('SList') so unary slot substitution @t[Gamma, u, Gamma']@
 -- and simultaneous substitution @t(u1, ..., un)@ are statically type-safe.
-module Data.HList.Context
+module Control.Category.Duoidal.Context
   ( -- * Type-level list operations
     type (++)
   , Targets

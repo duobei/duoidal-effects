@@ -1,11 +1,11 @@
 module Test.Duoidal.Equivalence (tests) where
 
-import Control.Category.Duoidal.Arrow (ArrowObj (..))
+import Control.Category.Duoidal.Arrow (ArrowObj (..), Funny1 (..))
+import Control.Category.Duoidal.Context
 import Control.Category.Effectful
 import Control.Category.Enriched.Duoidal
 import Control.Category.Multicategory
 import Control.Category.Premulticategory
-import Data.HList.Context
 import Hedgehog
 import Hedgehog.Gen qualified as Gen
 import Hedgehog.Range qualified as Range
@@ -19,6 +19,7 @@ tests =
     [ testProperty "Lemma 6.7 (1a): embed(psub t u1 u2) == esub (embed t) [embed u1, u2]" prop_compCoherence1a
     , testProperty "Lemma 6.7 (1b): promoting slot 0 vs slot 1 of pure args agrees" prop_compCoherence1b
     , testProperty "Lemma 6.7 (n = 0): nullary esub with EffNil is identity" prop_esubNullary
+    , testProperty "Bridge (Ch. 5 -> Ch. 6): esubBinaryFunny matches esub on both branches" prop_esubBinaryFunny
     , testProperty "Lemma 6.7 (2 & 3): left and right unitality of esub" prop_esubUnitality
     , testProperty "Lemma 6.7 (4b): single-effectful associativity of esub" prop_esubAssociativity
     , testProperty "Equivalence round-trip: substFromDuoidal == pmSubst (StatefulFn)" prop_roundTripStateful
@@ -71,6 +72,24 @@ prop_esubNullary = property $ do
   let c :: StatefulFn Int '[] Int
       c = StatefulFn $ \HNil s -> (s + 10, s + 1)
   runStatefulFn (esub c EffNil) HNil s0 === runStatefulFn c HNil s0
+
+prop_esubBinaryFunny :: Property
+prop_esubBinaryFunny = property $ do
+  x <- forAll genSmall
+  y <- forAll genSmall
+  s0 <- forAll genSmall
+  let t :: StatefulFn Int '[Int, Int] Int
+      t = statefulBinary (\a b s -> (a * 2 + b + s, s + 1))
+      p = pureUnary (+ 3)
+      e = statefulUnary (\a s -> (a + s, s * 2))
+      s1 = SCons SNil
+      inp = HCons x (HCons y HNil)
+      lhsL = esubBinaryFunny s1 s1 t (LeftPure p e)
+      rhsL = esub t (EffThere s1 p (EffHere s1 e APNil))
+      lhsR = esubBinaryFunny s1 s1 t (RightPure e p)
+      rhsR = esub t (EffHere s1 e (APCons s1 p APNil))
+  runStatefulFn lhsL inp s0 === runStatefulFn rhsL inp s0
+  runStatefulFn lhsR inp s0 === runStatefulFn rhsR inp s0
 
 prop_esubUnitality :: Property
 prop_esubUnitality = property $ do

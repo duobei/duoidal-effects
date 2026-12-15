@@ -13,17 +13,19 @@ module Control.Category.Enriched.Duoidal
   ( DuoidalMulticategory (..)
   , dId
   , psub
+  , esubBinaryFunny
     -- * Bidirectional equivalence (Section 6.2)
   , esubFromEffectful
   , substFromDuoidal
   , IdSlots
   ) where
 
-import Control.Category.Duoidal.Arrow (ArrowObj (..))
+import Control.Category.Duoidal.Arrow (ArrowObj (..), Funny1 (..))
+import Control.Category.Duoidal.Context
 import Control.Category.Effectful
+import Control.Category.Effectful.Free (FreeEff, FreePure)
 import Control.Category.Multicategory
 import Control.Category.Premulticategory
-import Data.HList.Context
 import Data.Type.Equality ((:~:) (..))
 
 -- | A multicategory enriched in the duoidal category @([->, Set], x, [])@
@@ -42,6 +44,21 @@ dId = mcId
 -- | Pure simultaneous substitution @psub@ (Lemma 6.7).
 psub :: Multicategory c0 => c0 (Targets ps) b -> AllPure c0 ps -> c0 (FlatInputs ps) b
 psub = mcComp
+
+-- | Direct bridge from Chapter 5's funny tensor 'Funny1' to Chapter 6's binary
+-- effectful substitution 'esub': a binary morphism @t : [a1, a2] -> b@ takes
+-- a pair of arguments in @C(d1; a1) [] C(d2; a2)@ where at most one side is
+-- effectful.
+esubBinaryFunny
+  :: DuoidalMulticategory c0 c1
+  => SList d1
+  -> SList d2
+  -> c1 '[a1, a2] b
+  -> Funny1 (c0 d1 a1) (c1 d1 a1) (c0 d2 a2) (c1 d2 a2)
+  -> c1 (d1 ++ (d2 ++ '[])) b
+esubBinaryFunny sd1 sd2 t = \case
+  LeftPure u1 u2 -> esub t (EffThere sd1 u1 (EffHere sd2 u2 APNil))
+  RightPure u1 u2 -> esub t (EffHere sd1 u1 (APCons sd2 u2 APNil))
 
 -- | Direction 1 (Section 6.2.3): Every 'EffectfulMulticategory' yields a
 -- 'DuoidalMulticategory' by defining @esub_j@ via unary 'pmSubst' (pure
@@ -165,6 +182,10 @@ instance Monoid w => DuoidalMulticategory PureFn (TraceFn w) where
   esub = esubFromEffectful
 
 instance DuoidalMulticategory PureFn (ExceptFn e) where
+  homArrow = ArrowObj embedPure
+  esub = esubFromEffectful
+
+instance DuoidalMulticategory (FreePure p) (FreeEff p e) where
   homArrow = ArrowObj embedPure
   esub = esubFromEffectful
 

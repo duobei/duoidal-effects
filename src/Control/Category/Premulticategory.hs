@@ -19,7 +19,7 @@ module Control.Category.Premulticategory
   ) where
 
 import Control.Category.Multicategory (PureFn (..))
-import Data.HList.Context
+import Control.Category.Duoidal.Context
 import Data.Kind (Type)
 
 -- | A premulticategory (Definition 4.1, Ch. 4.1).
@@ -89,20 +89,26 @@ instance Premulticategory (ExceptFn e) where
           Left err -> Left err
           Right a -> t (hAppend xPre (HCons a xPost))
 
+-- | Lift a unary stateful function into 'StatefulFn'.
 statefulUnary :: (a -> s -> (b, s)) -> StatefulFn s '[a] b
 statefulUnary f = StatefulFn (f . hHead)
 
+-- | Lift a binary stateful function into 'StatefulFn'.
 statefulBinary :: (a -> b -> s -> (c, s)) -> StatefulFn s '[a, b] c
 statefulBinary f = StatefulFn $ \(HCons a (HCons b HNil)) -> f a b
 
+-- | Lift a unary tracing function into 'TraceFn'.
 traceUnary :: (a -> (b, w)) -> TraceFn w '[a] b
 traceUnary f = TraceFn (f . hHead)
 
+-- | Lift a binary tracing function into 'TraceFn'.
 traceBinary :: (a -> b -> (c, w)) -> TraceFn w '[a, b] c
 traceBinary f = TraceFn $ \(HCons a (HCons b HNil)) -> f a b
 
+-- | Lift a unary fallible function into 'ExceptFn'.
 exceptUnary :: (a -> Either e b) -> ExceptFn e '[a] b
 exceptUnary f = ExceptFn (f . hHead)
 
+-- | Lift a binary fallible function into 'ExceptFn'.
 exceptBinary :: (a -> b -> Either e c) -> ExceptFn e '[a, b] c
 exceptBinary f = ExceptFn $ \(HCons a (HCons b HNil)) -> f a b

@@ -9,7 +9,7 @@ module Control.Category.Multicategory
   , pureBinary
   ) where
 
-import Data.HList.Context
+import Control.Category.Duoidal.Context
 import Data.Kind (Type)
 
 -- | A multicategory with simultaneous substitution (Definition 3.1, Ch. 3.2).
