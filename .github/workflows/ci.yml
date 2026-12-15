@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.10.3"
+          cabal-version: "3.14.2.0"
+      - name: Update Cabal index
+        run: cabal update
+      - name: Build with -Werror
+        run: cabal build all
+      - name: Run Hedgehog law & equivalence suite
+        run: cabal test all --test-show-details=direct

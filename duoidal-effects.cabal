@@ -1,0 +1,68 @@
+cabal-version:      3.4
+name:               duoidal-effects
+version:            0.1.0.0
+synopsis:           Universal Algebra and Effectful Computation in Haskell (arXiv:2504.10314)
+description:
+  An executable Haskell encoding of Nayan Rajesh's "Universal Algebra and Effectful Computation"
+  (arXiv:2504.10314): the duoidal arrow category ([->, Set], x, funny-tensor),
+  multicategories, premulticategories, effectful multicategories, duoidally enriched
+  multicategories, the bidirectional equivalence theorem, 2-morphisms, effectful algebras,
+  and Hedgehog property tests verifying every categorical law.
+license:            MIT
+license-file:       LICENSE
+author:             duobei
+maintainer:         duobei
+category:           Category, Language, Algebra
+build-type:         Simple
+tested-with:        GHC == 9.10.3
+extra-doc-files:    README.md
+
+common warnings
+  ghc-options:
+    -Wall
+    -Wcompat
+    -Widentities
+    -Wincomplete-record-updates
+    -Wincomplete-uni-patterns
+    -Wmissing-export-lists
+    -Wpartial-fields
+    -Wredundant-constraints
+    -Werror
+  default-language: GHC2024
+  default-extensions:
+    FunctionalDependencies
+    GADTs
+    TypeFamilies
+    TypeOperators
+
+library
+  import:           warnings
+  hs-source-dirs:   src
+  exposed-modules:
+    Data.HList.Context
+    Control.Category.Duoidal.Arrow
+    Control.Category.Multicategory
+    Control.Category.Premulticategory
+    Control.Category.Effectful
+    Control.Category.Enriched.Duoidal
+    Control.Algebra.Effectful
+    Language.CBV.Effectful
+  build-depends:
+    base >= 4.17 && < 5
+
+test-suite duoidal-effects-test
+  import:           warnings
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Main.hs
+  other-modules:
+    Test.Duoidal.Arrow
+    Test.Duoidal.Premulticategory
+    Test.Duoidal.Equivalence
+    Test.Duoidal.Algebra
+  build-depends:
+    base >= 4.17 && < 5,
+    duoidal-effects,
+    hedgehog >= 1.2 && < 1.6,
+    tasty >= 1.4 && < 1.6,
+    tasty-hedgehog >= 1.4 && < 1.5
