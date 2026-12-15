@@ -15,7 +15,7 @@ author:             duobei
 maintainer:         duobei
 category:           Category, Language, Algebra
 build-type:         Simple
-tested-with:        GHC == 9.6.3, GHC == 9.8.4, GHC == 9.10.3
+tested-with:        GHC == 9.6.7, GHC == 9.8.4, GHC == 9.10.3
 extra-doc-files:    README.md
 
 source-repository head

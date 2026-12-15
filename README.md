@@ -37,7 +37,7 @@ binary `esub`.
 
 ## Build, Test & Docs
 
-Tested with **GHC 9.6.3, 9.8.4, and 9.10.3** (`GHC2021`). The library itself
+Tested with **GHC 9.6.7, 9.8.4, and 9.10.3** (`GHC2021`). The library itself
 depends only on `base`.
 
 ```bash
